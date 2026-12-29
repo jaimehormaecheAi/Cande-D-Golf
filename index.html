@@ -1,0 +1,530 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>Cande D-Golf</title>
+<meta name="description" content="Cande D-Golf: la ruta de bares con tiempos, reglas y marcador, en un solo archivo." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&display=swap" rel="stylesheet" />
+<style>
+:root{color-scheme:light dark;--bg:#e8f0e4;--surface:#f7faf2;--surface2:#d9e8d2;--text:#0d2b20;--dim:#4c6a5c;--border:#b9d2ae;--accent:#0d6e4f;--on-accent:#fff;--amber:#b97a00;--alarm:#d92d20;--radius:16px}
+@media (prefers-color-scheme:dark){:root{--bg:#071a14;--surface:#0d2e23;--surface2:#123a2c;--text:#f4efe2;--dim:#9db8a9;--border:#1e4d3a;--accent:#ffb020;--on-accent:#231600;--amber:#ffb020;--alarm:#ff4d4d}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,sans-serif;padding-bottom:env(safe-area-inset-bottom)}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+button:disabled{opacity:.35;cursor:default}
+input,select{min-height:2.75rem}
+.wrap{max-width:42rem;margin:0 auto;padding:0 1rem}
+.display{font-family:"Archivo Black",system-ui,sans-serif;letter-spacing:.01em}
+h1.display{font-size:1.9rem;text-transform:uppercase;line-height:1.15;margin:.5rem 0 0}
+h2.display{font-size:1.25rem;text-transform:uppercase;margin:0}
+section{margin-top:2rem}
+.dim{color:var(--dim)}
+.input{width:100%;border:2px solid var(--border);border-radius:.75rem;background:var(--surface);padding:.6rem .75rem;font-size:1rem}
+.input::placeholder{color:var(--dim)}
+.primary{border:0;border-radius:999px;background:var(--accent);color:var(--on-accent);padding:.65rem 1.25rem;font-weight:700}
+.ghost{border:2px solid var(--border);border-radius:999px;background:var(--surface);padding:.5rem 1rem;font-weight:600}
+.bigbtn{width:100%;border:0;border-radius:999px;background:var(--accent);color:var(--on-accent);padding:1rem;font-size:1.15rem;text-transform:uppercase}
+.row{display:flex;gap:.5rem;align-items:center}
+.card{border:2px solid var(--border);border-radius:1rem;background:var(--surface);padding:.65rem .8rem}
+.chips{display:flex;flex-wrap:wrap;gap:.5rem;list-style:none;margin:0;padding:0}
+.chip{display:flex;align-items:center;gap:.5rem;border:2px solid var(--border);border-radius:999px;background:var(--surface);padding:.35rem .4rem .35rem .8rem;font-size:1.1rem;font-weight:600}
+.iconbtn{display:flex;align-items:center;justify-content:center;width:2.5rem;height:2.5rem;flex-shrink:0;border:0;border-radius:999px;background:var(--surface2);font-size:1.05rem}
+.chip .iconbtn{width:2rem;height:2rem;font-size:.9rem}
+.emojis{display:flex;flex-wrap:wrap;gap:.35rem;margin-top:.75rem}
+.emojibtn{width:2.75rem;height:2.75rem;border:2px solid var(--border);border-radius:.75rem;background:var(--surface);font-size:1.4rem}
+.emojibtn.sel{background:var(--accent);border-color:var(--accent)}
+.list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:.5rem}
+.num{font-family:"Archivo Black",system-ui,sans-serif;display:flex;align-items:center;justify-content:center;width:2.25rem;height:2.25rem;flex-shrink:0;border-radius:999px;background:var(--accent);color:var(--on-accent)}
+.barform{margin-top:.75rem;border:2px dashed var(--border);border-radius:1rem;background:var(--surface);padding:.8rem}
+label.lbl{display:block;font-size:.85rem;font-weight:700;margin-top:.75rem}
+label.lbl:first-child{margin-top:0}
+.preset{border:0;border-radius:999px;background:var(--surface2);padding:.5rem .8rem;font-weight:700}
+.preset.sel{background:var(--accent);color:var(--on-accent)}
+.fixedbar{position:fixed;left:0;right:0;bottom:0;background:var(--bg);padding:.75rem 1rem calc(.75rem + env(safe-area-inset-bottom))}
+.fixedbar .wrap{padding:0}
+.rulecard{margin-top:.75rem;border:2px solid var(--amber);border-radius:1rem;background:var(--surface);padding:.8rem 1rem;text-align:center}
+.rulecard .k{font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--amber)}
+.rulecard .v{margin-top:.15rem;font-size:1.25rem;font-weight:700;line-height:1.3}
+.timer{font-family:"Archivo Black",system-ui,sans-serif;font-size:3.6rem;font-variant-numeric:tabular-nums;line-height:1}
+.timer.low{color:var(--alarm)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:.75rem}
+@media (min-width:640px){.grid{grid-template-columns:1fr 1fr 1fr}}
+.scorebox{position:relative}
+.scorebtn{display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;min-height:8.5rem;border:2px solid var(--border);border-radius:1.5rem;background:var(--surface);padding:1rem .5rem}
+.scorebtn:active{background:var(--surface2)}
+.scorebtn .emo{font-size:3rem;line-height:1.1}
+.scorebtn .nm{font-size:1.25rem;font-weight:700;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.scorebtn .pts{font-family:"Archivo Black",system-ui,sans-serif;font-size:2.2rem;font-variant-numeric:tabular-nums;line-height:1.1}
+.minus{position:absolute;bottom:.5rem;right:.5rem;width:2.5rem;height:2.5rem;border:0;border-radius:999px;background:var(--surface2);font-size:1.4rem;font-weight:700}
+.overlay{position:fixed;inset:0;z-index:40;overflow-y:auto;background:var(--bg);padding-bottom:env(safe-area-inset-bottom)}
+.alarm{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:1.5rem;text-align:center;animation:flash .7s step-start infinite}
+@keyframes flash{0%,100%{background:var(--alarm)}50%{background:var(--bg)}}
+@media (prefers-reduced-motion:reduce){.alarm{animation:none;background:var(--alarm)}}
+.rank{display:flex;align-items:center;gap:.75rem;border:2px solid var(--border);border-radius:1rem;background:var(--surface);padding:.8rem 1rem}
+.rank.hot{border-color:var(--alarm)}
+.rank.gold{border-color:var(--amber)}
+.rank .emo{font-size:2.2rem}
+.rank .nm{flex:1;font-size:1.4rem;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rank .pts{font-family:"Archivo Black",system-ui,sans-serif;font-size:1.8rem;font-variant-numeric:tabular-nums}
+.notice{position:fixed;left:1rem;right:1rem;bottom:calc(1rem + env(safe-area-inset-bottom));z-index:60;border-radius:1rem;background:var(--alarm);color:#fff;padding:.8rem 1rem;text-align:center;font-weight:700}
+.notice button{background:none;border:0;color:#fff;text-decoration:underline;font-weight:700;margin-left:.75rem}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+var SEED = /*SEED_START*/{"bars":[{"id":4,"minutes":10,"name":"Salitre","ruleText":"En este bar no se puede coger la copa con la mano buena"},{"id":5,"minutes":30,"name":"Bar 2","ruleText":"No valen nombres ni apellidos ni motes"},{"id":6,"minutes":30,"name":"Bar 3","ruleText":"No vale coger ni mirar el movil"},{"id":7,"minutes":30,"name":"Bar 4","ruleText":"Cada jugador tiene un número y solo se le llama así, si no contesta, punto"},{"id":8,"minutes":30,"name":"Bar 5","ruleText":"En este bar no puedes decir «sí» ni «no»"},{"id":9,"minutes":30,"name":"Bar 6","ruleText":"En este bar no puedes decir «sí» ni «no»"}],"currentBarId":5,"generalRules":[{"id":2,"text":"No puedes repetir bebida 3 rondas seguidas"},{"id":4,"text":"Coger bebida no alcohólica +3"},{"id":7,"text":"Pedir cubata -4"},{"id":8,"text":"Pedir chupito -2"},{"id":9,"text":"Acabar bebida en cada bar sino +5"},{"id":10,"text":"Un pis por bar, más de eso +1"}],"participants":[{"emoji":"👽","id":4,"name":"Jaime","points":1},{"emoji":"🦄","id":5,"name":"Farre","points":1},{"emoji":"🥸","id":6,"name":"Zarauz","points":2},{"emoji":"🤖","id":8,"name":"Ikerminator","points":1},{"emoji":"🐢","id":9,"name":"beckham","points":0},{"emoji":"🍀","id":10,"name":"Lubil","points":0},{"emoji":"🥃","id":11,"name":"Castre","points":0},{"emoji":"🐙","id":12,"name":"Zubi","points":0},{"emoji":"🐷","id":13,"name":"Nino","points":0},{"emoji":"😎","id":14,"name":"Gonki","points":0},{"emoji":"⭐","id":15,"name":"Azpi","points":0},{"emoji":"🦉","id":16,"name":"Itur","points":0},{"emoji":"🦊","id":17,"name":"Gontxi","points":0},{"emoji":"🐸","id":18,"name":"Walo","points":0},{"emoji":"🦁","id":19,"name":"Suggi","points":0},{"emoji":"😎","id":20,"name":"Gartxi","points":0},{"emoji":"🎲","id":21,"name":"Zalba","points":0}],"phase":"setup","ruleDeck":[{"id":1,"text":"En este bar no puedes decir «sí» ni «no»"},{"id":2,"text":"En este bar no se puede coger la copa con la mano buena"},{"id":4,"text":"No valen nombres ni apellidos ni motes"},{"id":5,"text":"No vale coger ni mirar el movil"},{"id":6,"text":"Cada jugador tiene un número y solo se le llama así, si no contesta, punto"}],"timerEndsAt":null,"timerRemainingMs":null}/*SEED_END*/;
+var KEY = "cande-d-golf-v1";
+var EMOJIS = ["⛳","🍺","🍻","🥃","🍹","🦊","🐸","🦁","🐙","🦄","🤠","😎","🥸","👽","🤖","🐷","🦉","🐢","🔥","⭐","🎲","🏌️","🍀","💥"];
+var S = load() || JSON.parse(JSON.stringify(SEED));
+var menuOpen = false, showSummary = false, alarm = false, confirmReset = false, editingBarId = null, notice = "", alarmedFor = null, audioCtx = null;
+
+function load(){ try{ var raw = localStorage.getItem(KEY); return raw ? JSON.parse(raw) : null; }catch(e){ return null; } }
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
+function esc(s){ return String(s == null ? "" : s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+function uid(){ return Date.now() * 1000 + Math.floor(Math.random() * 1000); }
+function barIndex(){ var i = S.bars.findIndex(function(b){ return b.id === S.currentBarId; }); return Math.max(0, i); }
+function curBar(){ return S.bars[barIndex()]; }
+function maxPoints(){ return S.participants.reduce(function(m,p){ return Math.max(m,p.points); }, -1); }
+function remainingMs(){ var b = curBar(); if(S.timerEndsAt != null) return S.timerEndsAt - Date.now(); return S.timerRemainingMs != null ? S.timerRemainingMs : (b ? b.minutes * 60000 : 0); }
+function fmt(ms){ var t = Math.max(0, Math.ceil(ms/1000)); var m = Math.floor(t/60), s = t % 60; return (m<10?"0":"")+m+":"+(s<10?"0":"")+s; }
+function setNotice(msg){ notice = msg; render(); }
+
+function render(){
+  var saved = {}, focusId = null;
+  document.querySelectorAll("input,select,textarea").forEach(function(el){ if(el.id) saved[el.id] = el.value; });
+  if(document.activeElement && document.activeElement.id) focusId = document.activeElement.id;
+  var html = "";
+  if(S.phase === "setup") html = setupHTML();
+  else if(S.phase === "playing") html = playingHTML();
+  else html = finishedHTML();
+  if(notice) html += '<div class="notice" role="alert">' + esc(notice) + '<button type="button" onclick="notice=\'\';render()">Vale</button></div>';
+  document.getElementById("app").innerHTML = html;
+  Object.keys(saved).forEach(function(id){ var el = document.getElementById(id); if(el && el.value !== saved[id]) el.value = saved[id]; });
+  if(focusId){ var f = document.getElementById(focusId); if(f && document.activeElement !== f) f.focus(); }
+}
+function update(){ save(); render(); }
+
+function emojiGridHTML(inputId){
+  var h = '<div class="emojis" role="group" aria-label="Elige un emoji">';
+  EMOJIS.forEach(function(e){
+    h += '<button type="button" class="emojibtn" aria-label="Emoji ' + e + '" onclick="pickEmoji(this,\'' + inputId + '\')">' + e + '</button>';
+  });
+  return h + '</div>';
+}
+function pickEmoji(btn, inputId){
+  var input = document.getElementById(inputId);
+  if(input) input.value = btn.textContent;
+  btn.parentNode.querySelectorAll(".emojibtn").forEach(function(b){ b.classList.remove("sel"); });
+  btn.classList.add("sel");
+}
+
+function barFormHTML(bar, submitLabel, suffix){
+  var name = bar ? bar.name : "", minutes = bar ? bar.minutes : 20, rule = bar && bar.ruleText ? bar.ruleText : "";
+  var h = '<form class="barform" onsubmit="return submitBar(event,' + (bar ? bar.id : "null") + ',\'' + suffix + '\')">';
+  h += '<label class="lbl" for="bar-name-' + suffix + '">Nombre del bar</label>';
+  h += '<input id="bar-name-' + suffix + '" class="input" maxlength="40" placeholder="Ej.: Bar La Esquina" value="' + esc(name) + '" style="margin-top:.25rem" />';
+  h += '<label class="lbl" for="bar-min-' + suffix + '">Tiempo en este bar (minutos)</label>';
+  h += '<div class="row" style="margin-top:.25rem;flex-wrap:wrap"><input id="bar-min-' + suffix + '" type="number" inputmode="numeric" min="1" max="240" value="' + minutes + '" style="width:6rem;border:2px solid var(--border);border-radius:.75rem;background:var(--surface);padding:.6rem;text-align:center;font-size:1.1rem;font-weight:700" />';
+  [10,15,20,30,45].forEach(function(m){
+    h += '<button type="button" class="preset' + (minutes===m ? " sel" : "") + '" aria-label="' + m + ' minutos" onclick="setMinutes(\'' + suffix + '\',' + m + ',this)">' + m + '</button>';
+  });
+  h += '</div>';
+  h += '<label class="lbl" for="bar-rule-' + suffix + '">Regla de este bar (del mazo)</label>';
+  h += '<select id="bar-rule-' + suffix + '" class="input" style="margin-top:.25rem"><option value="">Sin regla</option>';
+  if(rule && !S.ruleDeck.some(function(r){ return r.text === rule; })) h += '<option value="' + esc(rule) + '" selected>' + esc(rule) + '</option>';
+  S.ruleDeck.forEach(function(r){
+    h += '<option value="' + esc(r.text) + '"' + (r.text === rule ? " selected" : "") + '>' + esc(r.text) + '</option>';
+  });
+  h += '</select>';
+  h += '<label class="lbl" for="bar-newrule-' + suffix + '">…o escribe una regla nueva (opcional; se guarda en el mazo)</label>';
+  h += '<input id="bar-newrule-' + suffix + '" class="input" maxlength="200" placeholder="Ej.: solo se puede hablar en susurros" style="margin-top:.25rem" />';
+  h += '<button type="submit" class="primary" style="width:100%;margin-top:1rem;padding:.8rem;font-size:1.1rem">' + esc(submitLabel) + '</button></form>';
+  return h;
+}
+function setMinutes(suffix, m, btn){
+  document.getElementById("bar-min-" + suffix).value = m;
+  btn.parentNode.querySelectorAll(".preset").forEach(function(b){ b.classList.remove("sel"); });
+  btn.classList.add("sel");
+}
+function submitBar(e, barId, suffix){
+  e.preventDefault();
+  var name = document.getElementById("bar-name-" + suffix).value.trim();
+  var minutes = Number(document.getElementById("bar-min-" + suffix).value);
+  var rule = document.getElementById("bar-rule-" + suffix).value;
+  var newRule = document.getElementById("bar-newrule-" + suffix).value.trim();
+  if(!name){ setNotice("Ponle un nombre al bar."); return false; }
+  if(!isFinite(minutes) || minutes < 1 || minutes > 240){ setNotice("Pon un tiempo entre 1 y 240 minutos."); return false; }
+  var ruleText = rule || null;
+  if(newRule){ S.ruleDeck.push({ id: uid(), text: newRule }); ruleText = newRule; }
+  if(barId != null){
+    var bar = S.bars.find(function(b){ return b.id === barId; });
+    if(bar){ bar.name = name; bar.minutes = Math.round(minutes); bar.ruleText = ruleText; }
+    editingBarId = null;
+  } else {
+    S.bars.push({ id: uid(), name: name, minutes: Math.round(minutes), ruleText: ruleText });
+  }
+  update();
+  return false;
+}
+
+function setupHTML(){
+  var canStart = S.participants.length > 0 && S.bars.length > 0;
+  var h = '<main class="wrap" style="padding-bottom:10rem">';
+  h += '<header style="padding-top:1.5rem"><p style="font-size:3rem;margin:0" aria-hidden="true">⛳🍺</p>';
+  h += '<h1 class="display">Cande D-Golf</h1>';
+  h += '<p class="dim">La ruta de bares: registra a los jugadores, monta las paradas con su tiempo y su regla, y a jugar. Gana quien menos puntos sume.</p>';
+  h += '<button type="button" class="ghost" onclick="downloadCopy()">⬇️ Descargar el juego en un HTML</button></header>';
+
+  h += '<section><h2 class="display">1 · Participantes</h2><div style="margin-top:.75rem">';
+  if(S.participants.length === 0) h += '<p class="dim">Todavía no juega nadie. Añade el primer nombre.</p>';
+  else {
+    h += '<ul class="chips">';
+    S.participants.forEach(function(p){
+      h += '<li class="chip"><span aria-hidden="true">' + esc(p.emoji) + '</span> ' + esc(p.name) +
+        '<button type="button" class="iconbtn" aria-label="Quitar a ' + esc(p.name) + '" onclick="removeParticipant(' + p.id + ')">✕</button></li>';
+    });
+    h += '</ul>';
+  }
+  h += '<form onsubmit="return submitParticipant(event)" style="margin-top:1rem"><div class="row">';
+  h += '<input id="p-name" class="input" maxlength="40" aria-label="Nombre del participante" placeholder="Nombre" />';
+  h += '<input id="p-emoji" aria-label="Emoji del participante" maxlength="8" value="⛳" style="width:5rem;flex-shrink:0;border:2px solid var(--border);border-radius:.75rem;background:var(--surface);padding:.5rem;text-align:center;font-size:1.5rem" />';
+  h += '<button type="submit" class="primary" style="flex-shrink:0">Añadir</button></div>';
+  h += emojiGridHTML("p-emoji") + '</form></div></section>';
+
+  h += '<section><h2 class="display">2 · Paradas (' + S.bars.length + ')</h2><div style="margin-top:.75rem">';
+  if(S.bars.length === 0) h += '<p class="dim">Aún no hay paradas. Añade el primer bar de la ruta.</p>';
+  else {
+    h += '<ol class="list">';
+    S.bars.forEach(function(bar, i){
+      h += '<li class="card"><div class="row"><span class="num">' + (i+1) + '</span>';
+      h += '<div style="flex:1;min-width:0"><p style="margin:0;font-size:1.1rem;font-weight:700">' + esc(bar.name) + '</p>';
+      h += '<p class="dim" style="margin:0;font-size:.85rem">⏱ ' + bar.minutes + ' min' + (bar.ruleText ? " · " + esc(bar.ruleText) : " · sin regla") + '</p></div>';
+      h += '<button type="button" class="iconbtn" aria-label="Subir ' + esc(bar.name) + '"' + (i===0 ? " disabled" : "") + ' onclick="moveBar(' + bar.id + ',-1)">↑</button>';
+      h += '<button type="button" class="iconbtn" aria-label="Bajar ' + esc(bar.name) + '"' + (i===S.bars.length-1 ? " disabled" : "") + ' onclick="moveBar(' + bar.id + ',1)">↓</button>';
+      h += '<button type="button" class="iconbtn" aria-label="Editar ' + esc(bar.name) + '" onclick="editingBarId = editingBarId === ' + bar.id + ' ? null : ' + bar.id + '; render()">✏️</button>';
+      h += '<button type="button" class="iconbtn" aria-label="Quitar ' + esc(bar.name) + '" onclick="removeBar(' + bar.id + ')">✕</button></div>';
+      if(editingBarId === bar.id) h += barFormHTML(bar, "Guardar cambios", "edit" + bar.id);
+      h += '</li>';
+    });
+    h += '</ol>';
+  }
+  h += barFormHTML(null, "Añadir parada", "new") + '</div></section>';
+
+  h += '<section><h2 class="display">3 · Mazo de reglas</h2><div style="margin-top:.75rem">';
+  h += '<p class="dim">Las reglas que guardes aquí quedan grabadas en el juego para asignarlas a cualquier bar.</p>';
+  h += '<ul class="list" style="margin-top:.75rem">';
+  S.ruleDeck.forEach(function(r){
+    h += '<li class="card row"><span style="flex:1">' + esc(r.text) + '</span><button type="button" class="iconbtn" aria-label="Borrar regla: ' + esc(r.text) + '" onclick="removeRule(' + r.id + ')">✕</button></li>';
+  });
+  if(S.ruleDeck.length === 0) h += '<li class="dim">El mazo está vacío.</li>';
+  h += '</ul><form class="row" style="margin-top:.75rem" onsubmit="return submitRule(event)">';
+  h += '<input id="rule-text" class="input" maxlength="200" aria-label="Nueva regla para el mazo" placeholder="Ej.: prohibido señalar con el dedo" />';
+  h += '<button type="submit" class="primary" style="flex-shrink:0">Guardar</button></form></div></section>';
+
+  h += '<section><h2 class="display">Reglas generales</h2><div style="margin-top:.75rem"><ul class="list">';
+  S.generalRules.forEach(function(r){
+    h += '<li class="card row"><span aria-hidden="true">📜</span><span style="flex:1">' + esc(r.text) + '</span><button type="button" class="iconbtn" aria-label="Borrar regla general: ' + esc(r.text) + '" onclick="removeGeneral(' + r.id + ')">✕</button></li>';
+  });
+  if(S.generalRules.length === 0) h += '<li class="dim">Sin reglas generales.</li>';
+  h += '</ul><form class="row" style="margin-top:.75rem" onsubmit="return submitGeneral(event)">';
+  h += '<input id="general-text" class="input" maxlength="200" aria-label="Nueva regla general" placeholder="Ej.: quien llegue último, ronda" />';
+  h += '<button type="submit" class="primary" style="flex-shrink:0">Guardar</button></form></div></section>';
+
+  h += '<div class="fixedbar"><div class="wrap">';
+  if(!canStart) h += '<p class="dim" style="text-align:center;font-size:.85rem;font-weight:600;margin:0 0 .5rem">' + (S.participants.length === 0 ? "Añade al menos un participante para empezar." : "Añade al menos una parada para empezar.") + '</p>';
+  h += '<button type="button" class="bigbtn display"' + (canStart ? "" : " disabled") + ' onclick="startGame()">🏌️ Empezar la ruta</button>';
+  h += '</div></div></main>';
+  return h;
+}
+
+function submitParticipant(e){
+  e.preventDefault();
+  var name = document.getElementById("p-name").value.trim();
+  var emoji = document.getElementById("p-emoji").value.trim() || "⛳";
+  if(!name){ setNotice("Escribe el nombre del participante."); return false; }
+  S.participants.push({ id: uid(), name: name, emoji: emoji, points: 0 });
+  update();
+  return false;
+}
+function removeParticipant(id){ S.participants = S.participants.filter(function(p){ return p.id !== id; }); update(); }
+function submitLate(e){
+  e.preventDefault();
+  var name = document.getElementById("late-name").value.trim();
+  var emoji = document.getElementById("late-emoji").value.trim() || "⛳";
+  if(!name){ setNotice("Escribe el nombre del jugador."); return false; }
+  S.participants.push({ id: uid(), name: name, emoji: emoji, points: maxPoints() + 1 });
+  update();
+  return false;
+}
+function moveBar(id, dir){
+  var i = S.bars.findIndex(function(b){ return b.id === id; });
+  var j = i + dir;
+  if(i < 0 || j < 0 || j >= S.bars.length) return;
+  var tmp = S.bars[i]; S.bars[i] = S.bars[j]; S.bars[j] = tmp;
+  update();
+}
+function removeBar(id){
+  S.bars = S.bars.filter(function(b){ return b.id !== id; });
+  if(S.currentBarId === id){ S.currentBarId = S.bars.length ? S.bars[0].id : null; S.timerEndsAt = null; S.timerRemainingMs = null; }
+  update();
+}
+function submitRule(e){
+  e.preventDefault();
+  var text = document.getElementById("rule-text").value.trim();
+  if(!text){ setNotice("Escribe la regla antes de guardarla."); return false; }
+  S.ruleDeck.push({ id: uid(), text: text });
+  update();
+  return false;
+}
+function removeRule(id){ S.ruleDeck = S.ruleDeck.filter(function(r){ return r.id !== id; }); update(); }
+function submitGeneral(e){
+  e.preventDefault();
+  var text = document.getElementById("general-text").value.trim();
+  if(!text){ setNotice("Escribe la regla general antes de guardarla."); return false; }
+  S.generalRules.push({ id: uid(), text: text });
+  update();
+  return false;
+}
+function removeGeneral(id){ S.generalRules = S.generalRules.filter(function(r){ return r.id !== id; }); update(); }
+
+function startGame(){
+  if(S.participants.length === 0){ setNotice("Añade al menos un participante."); return; }
+  if(S.bars.length === 0){ setNotice("Añade al menos una parada."); return; }
+  S.participants.forEach(function(p){ p.points = 0; });
+  S.phase = "playing"; S.currentBarId = S.bars[0].id; S.timerEndsAt = null; S.timerRemainingMs = null;
+  menuOpen = false; showSummary = false; alarm = false;
+  update();
+}
+function goBar(id){ S.currentBarId = id; S.timerEndsAt = null; S.timerRemainingMs = null; alarm = false; update(); }
+function goNext(){
+  alarm = false;
+  var next = S.bars[barIndex() + 1];
+  if(next){ showSummary = true; render(); }
+  else finishGame();
+}
+function finishGame(){ S.phase = "finished"; S.timerEndsAt = null; S.timerRemainingMs = null; menuOpen = false; showSummary = false; alarm = false; update(); }
+function backSetup(){ S.phase = "setup"; S.timerEndsAt = null; S.timerRemainingMs = null; menuOpen = false; showSummary = false; alarm = false; update(); }
+function ensureAudio(){
+  if(!audioCtx){ var AC = window.AudioContext || window.webkitAudioContext; if(AC) audioCtx = new AC(); }
+  if(audioCtx) audioCtx.resume();
+}
+function startTimer(){
+  ensureAudio();
+  S.timerEndsAt = Date.now() + remainingMs();
+  S.timerRemainingMs = null;
+  update();
+}
+function pauseTimer(){ S.timerRemainingMs = Math.max(0, remainingMs()); S.timerEndsAt = null; update(); }
+function resetTimer(){ S.timerEndsAt = null; S.timerRemainingMs = null; alarm = false; update(); }
+function addPoint(id, delta){
+  var p = S.participants.find(function(x){ return x.id === id; });
+  if(p) p.points = Math.max(0, p.points + delta);
+  if(delta > 0 && navigator.vibrate) navigator.vibrate(30);
+  update();
+}
+function resetPoints(){ S.participants.forEach(function(p){ p.points = 0; }); confirmReset = false; update(); }
+
+function playingHTML(){
+  var bar = curBar();
+  if(!bar){
+    return '<main class="wrap" style="padding-top:4rem;text-align:center"><p style="font-size:1.1rem">La ruta se ha quedado sin paradas.</p><button type="button" class="primary" onclick="backSetup()">Volver a la preparación</button></main>';
+  }
+  var i = barIndex(), prev = S.bars[i-1], next = S.bars[i+1];
+  var rem = remainingMs(), running = S.timerEndsAt != null;
+  var h = '<main class="wrap" style="padding-bottom:2rem"><header style="padding-top:.75rem">';
+  h += '<div class="row">';
+  h += '<button type="button" class="iconbtn" style="width:2.75rem;height:2.75rem;font-size:1.25rem" aria-label="Bar anterior"' + (prev ? "" : " disabled") + ' onclick="goBar(' + (prev ? prev.id : 0) + ')">←</button>';
+  h += '<div style="flex:1;min-width:0;text-align:center"><p class="dim" style="margin:0;font-size:.85rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em">Parada ' + (i+1) + ' de ' + S.bars.length + '</p>';
+  h += '<h1 class="display" style="font-size:1.5rem;margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(bar.name) + '</h1></div>';
+  h += '<button type="button" class="iconbtn" style="width:2.75rem;height:2.75rem;font-size:1.25rem;background:var(--accent);color:var(--on-accent);font-weight:700" aria-label="' + (next ? "Siguiente bar" : "Terminar la ruta") + '" onclick="goNext()">→</button>';
+  h += '<button type="button" class="iconbtn" style="width:2.75rem;height:2.75rem;font-size:1.25rem" aria-label="Abrir menú del juego" onclick="menuOpen=true;render()">☰</button></div>';
+  h += '<div class="rulecard"><p class="k" style="margin:0">Regla de este bar</p><p class="v" style="margin:0">' + esc(bar.ruleText || "Sin regla especial. ¡A beber tranquilos!") + '</p></div>';
+  h += '<div class="row" style="justify-content:center;margin-top:.75rem;gap:.75rem">';
+  h += '<p id="timerEl" class="timer' + (rem <= 60000 ? " low" : "") + '" style="margin:0" aria-label="Quedan ' + fmt(rem) + '">' + fmt(rem) + '</p>';
+  h += '<div style="display:flex;flex-direction:column;gap:.5rem">';
+  if(running) h += '<button type="button" class="ghost" onclick="pauseTimer()">⏸ Pausa</button>';
+  else h += '<button type="button" class="primary" onclick="startTimer()">▶ ' + (S.timerRemainingMs != null ? "Seguir" : "A beber") + '</button>';
+  h += '<button type="button" class="ghost" onclick="resetTimer()">↺ Tiempo</button></div></div>';
+  h += '<p class="dim" style="text-align:center;font-size:.85rem;margin:.25rem 0 0">Toca la caja de quien infrinja la regla: +1 punto.</p></header>';
+
+  h += '<div class="grid" style="margin-top:1rem">';
+  S.participants.forEach(function(p){
+    h += '<div class="scorebox"><button type="button" class="scorebtn" aria-label="Sumar un punto a ' + esc(p.name) + ', lleva ' + p.points + '" onclick="addPoint(' + p.id + ',1)">';
+    h += '<span class="emo" aria-hidden="true">' + esc(p.emoji) + '</span><span class="nm">' + esc(p.name) + '</span><span class="pts">' + p.points + '</span></button>';
+    h += '<button type="button" class="minus" aria-label="Restar un punto a ' + esc(p.name) + '" onclick="addPoint(' + p.id + ',-1)">−</button></div>';
+  });
+  h += '</div>';
+
+  h += '<footer style="margin-top:1rem;text-align:center">';
+  if(confirmReset){
+    h += '<span style="font-weight:600">¿Marcador a cero?</span> ';
+    h += '<button type="button" style="border:0;border-radius:999px;background:var(--alarm);color:#fff;padding:.5rem 1rem;font-weight:700" onclick="resetPoints()">Sí, reset</button> ';
+    h += '<button type="button" class="ghost" onclick="confirmReset=false;render()">No</button>';
+  } else {
+    h += '<button type="button" class="dim" style="background:none;border:0;font-size:.85rem;font-weight:600;text-decoration:underline;padding:.5rem .75rem" onclick="confirmReset=true;render()">Reset de puntos</button>';
+  }
+  h += '</footer></main>';
+
+  if(alarm) h += alarmHTML(next);
+  if(showSummary && next) h += summaryHTML(bar, next, i);
+  if(menuOpen) h += menuHTML(bar);
+  return h;
+}
+
+function alarmHTML(next){
+  var h = '<div class="alarm"><p style="font-size:4.5rem;margin:0" aria-hidden="true">⏰</p>';
+  h += '<p class="display" style="font-size:2.2rem;text-transform:uppercase;line-height:1.15;color:#fff;margin:.75rem 0 0">¡Se acabó el tiempo!</p>';
+  h += '<p style="font-size:1.25rem;font-weight:700;color:#fff;margin:.5rem 0 0">' + (next ? "A por la siguiente parada: " + esc(next.name) : "Era la última parada. ¡Fin de la ruta!") + '</p>';
+  h += '<button type="button" class="display" style="margin-top:2rem;border:0;border-radius:999px;background:#fff;color:#000;padding:1rem 2rem;font-size:1.15rem;text-transform:uppercase" onclick="goNext()">' + (next ? "Ver el resumen 📋" : "Ver clasificación 🏆") + '</button>';
+  h += '<button type="button" style="margin-top:1rem;border:0;border-radius:999px;background:rgba(0,0,0,.4);color:#fff;padding:.6rem 1.25rem;font-weight:700" onclick="alarm=false;render()">Un momento más…</button></div>';
+  return h;
+}
+
+function rankListHTML(list, hot){
+  var h = '<ol class="list">';
+  list.forEach(function(p){
+    h += '<li class="rank' + (hot ? " hot" : "") + '"><span class="emo" aria-hidden="true">' + esc(p.emoji) + '</span><span class="nm">' + esc(p.name) + '</span><span class="pts">' + p.points + '</span></li>';
+  });
+  return h + '</ol>';
+}
+function summaryHTML(bar, next, i){
+  var desc = S.participants.slice().sort(function(a,b){ return b.points - a.points; });
+  var asc = S.participants.slice().sort(function(a,b){ return a.points - b.points; });
+  var h = '<div class="overlay"><div class="wrap" style="padding-bottom:7rem">';
+  h += '<header style="padding-top:1.5rem;text-align:center"><p style="font-size:3.5rem;margin:0" aria-hidden="true">📋</p>';
+  h += '<h2 class="display" style="font-size:1.9rem">Fin de ' + esc(bar.name) + '</h2>';
+  h += '<p class="dim">Parada ' + (i+1) + ' de ' + S.bars.length + ' completada. Así va la cosa:</p></header>';
+  h += '<section><h2 class="display">🔥 Los que más caen</h2><div style="margin-top:.75rem">' + rankListHTML(desc.slice(0,2), true) + '</div></section>';
+  if(asc.length){
+    h += '<section><h2 class="display">🏕️ Los camperos</h2><div style="margin-top:.75rem">' + rankListHTML(asc.slice(0,2), false) + '</div>';
+    h += '<p style="text-align:center;font-size:1.1rem;font-weight:700">¡A por los camperos que se esconden! 🕵️ Que nadie se escape de la próxima regla.</p></section>';
+  }
+  h += '<section><h2 class="display">Siguiente parada: ' + esc(next.name) + '</h2>';
+  h += '<div class="rulecard"><p style="font-size:1.1rem;margin:0">⏱ Tenéis <strong>' + next.minutes + ' minutos</strong> para acabaros la bebida.</p>';
+  h += '<p class="k" style="margin:.5rem 0 0">Regla de ' + esc(next.name) + '</p>';
+  h += '<p class="v" style="margin:0">' + esc(next.ruleText || "Sin regla especial. ¡A beber tranquilos!") + '</p></div></section>';
+  h += '<div style="margin-top:2.5rem;display:flex;flex-direction:column;gap:.75rem">';
+  h += '<button type="button" class="bigbtn display" onclick="showSummary=false;goBar(' + next.id + ')">A por ' + esc(next.name) + ' →</button>';
+  h += '<button type="button" class="ghost" style="width:100%;padding:.8rem;font-size:1.1rem" onclick="showSummary=false;render()">Seguir un rato en ' + esc(bar.name) + '</button>';
+  h += '</div></div></div>';
+  return h;
+}
+
+function menuHTML(bar){
+  var entering = maxPoints() + 1;
+  var leader = S.participants.slice().sort(function(a,b){ return b.points - a.points; })[0];
+  var h = '<div class="overlay"><div class="wrap" style="padding-bottom:7rem">';
+  h += '<div class="row" style="justify-content:space-between;padding-top:.75rem"><h2 class="display" style="font-size:1.5rem">Menú del juego</h2>';
+  h += '<button type="button" class="iconbtn" style="width:2.75rem;height:2.75rem;font-size:1.25rem" aria-label="Cerrar menú" onclick="menuOpen=false;render()">✕</button></div>';
+
+  h += '<section><h2 class="display">Regla de ' + esc(bar.name) + '</h2>';
+  h += '<p style="border:2px solid var(--amber);border-radius:1rem;background:var(--surface);padding:.8rem 1rem;font-size:1.25rem;font-weight:700;margin-top:.75rem">' + esc(bar.ruleText || "Sin regla especial en esta parada.") + '</p></section>';
+
+  h += '<section><h2 class="display">Reglas generales</h2><ul class="list" style="margin-top:.75rem">';
+  S.generalRules.forEach(function(r){ h += '<li class="card" style="font-size:1.1rem">📜 ' + esc(r.text) + '</li>'; });
+  if(S.generalRules.length === 0) h += '<li class="dim">Sin reglas generales.</li>';
+  h += '</ul></section>';
+
+  h += '<section><h2 class="display">Clasificación</h2><ol class="list" style="margin-top:.75rem;gap:.35rem">';
+  S.participants.slice().sort(function(a,b){ return a.points - b.points; }).forEach(function(p, idx){
+    h += '<li class="row" style="border-radius:.75rem;background:var(--surface);padding:.5rem .75rem;font-size:1.1rem;font-weight:600"><span style="width:2rem">' + (idx === 0 ? "🏆" : (idx+1) + ".") + '</span><span aria-hidden="true">' + esc(p.emoji) + '</span><span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(p.name) + '</span><span class="display">' + p.points + '</span></li>';
+  });
+  h += '</ol><p class="dim" style="font-size:.85rem">Gana quien menos puntos tenga.</p></section>';
+
+  h += '<section><h2 class="display">Añadir un jugador</h2><div style="margin-top:.75rem">';
+  h += '<p class="dim" style="margin-top:0">Quien se incorpore ahora entra con <strong>' + entering + ' ' + (entering === 1 ? "punto" : "puntos") + '</strong>' + (leader ? " (uno más que " + esc(leader.name) + ", que lleva " + leader.points + ")" : "") + '.</p>';
+  h += '<form onsubmit="return submitLate(event)"><div class="row">';
+  h += '<input id="late-name" class="input" maxlength="40" aria-label="Nombre del nuevo jugador" placeholder="Nombre" />';
+  h += '<input id="late-emoji" aria-label="Emoji del nuevo jugador" maxlength="8" value="⛳" style="width:5rem;flex-shrink:0;border:2px solid var(--border);border-radius:.75rem;background:var(--surface);padding:.5rem;text-align:center;font-size:1.5rem" />';
+  h += '<button type="submit" class="primary" style="flex-shrink:0">Añadir</button></div>';
+  h += emojiGridHTML("late-emoji") + '</form></div></section>';
+
+  h += '<section><h2 class="display">La ruta</h2><ol class="list" style="margin-top:.75rem">';
+  S.bars.forEach(function(b, idx){
+    var here = b.id === bar.id;
+    h += '<li><button type="button" aria-label="Ir a la parada ' + (idx+1) + ': ' + esc(b.name) + '" onclick="menuOpen=false;goBar(' + b.id + ')" style="display:flex;align-items:center;gap:.5rem;width:100%;text-align:left;border:2px solid ' + (here ? "var(--amber)" : "var(--border)") + ';border-radius:.75rem;background:var(--surface);padding:.6rem .75rem;' + (here ? "font-weight:700" : "") + '">';
+    h += '<span class="display">' + (idx+1) + '</span><span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(b.name) + (here ? " · estás aquí" : "") + '</span><span class="dim" style="font-size:.85rem">⏱ ' + b.minutes + ' min</span></button></li>';
+  });
+  h += '</ol>' + barFormHTML(null, "Añadir un bar más a la ruta", "menu") + '</section>';
+
+  h += '<section><h2 class="display">Llevarte el juego</h2><div style="margin-top:.75rem">';
+  h += '<p class="dim" style="margin-top:0">Descarga Cande D-Golf en un solo archivo HTML, con los jugadores, la ruta y las reglas actuales dentro, para moverlo y jugar sin conexión.</p>';
+  h += '<button type="button" class="ghost" onclick="downloadCopy()">⬇️ Descargar el juego en un HTML</button></div></section>';
+
+  h += '<div style="margin-top:2.5rem;display:flex;flex-direction:column;gap:.75rem">';
+  h += '<button type="button" class="bigbtn display" onclick="finishGame()">🏁 Terminar la ruta</button>';
+  h += '<button type="button" class="ghost" style="width:100%;padding:.8rem;font-size:1.1rem" onclick="backSetup()">Volver a la preparación</button>';
+  h += '</div></div></div>';
+  return h;
+}
+
+function finishedHTML(){
+  var ranking = S.participants.slice().sort(function(a,b){ return a.points - b.points; });
+  var winner = ranking[0];
+  var medals = ["🥇","🥈","🥉"];
+  var h = '<main class="wrap" style="padding-bottom:2rem"><header style="padding-top:1.5rem;text-align:center">';
+  h += '<p style="font-size:4.5rem;margin:0" aria-hidden="true">🏆</p><h1 class="display">Fin de la ruta</h1>';
+  if(winner) h += '<p style="font-size:1.25rem">Gana <strong>' + esc(winner.emoji) + ' ' + esc(winner.name) + '</strong> con ' + winner.points + ' ' + (winner.points === 1 ? "punto" : "puntos") + '.</p>';
+  h += '</header><ol class="list" style="margin-top:1.25rem">';
+  ranking.forEach(function(p, idx){
+    h += '<li class="rank' + (idx === 0 ? " gold" : "") + '"><span style="width:2.5rem;font-size:1.8rem" aria-hidden="true">' + (medals[idx] || (idx+1) + ".") + '</span><span class="emo" aria-hidden="true">' + esc(p.emoji) + '</span><span class="nm">' + esc(p.name) + '</span><span class="pts">' + p.points + '</span></li>';
+  });
+  h += '</ol><div style="margin-top:2rem;display:flex;flex-direction:column;gap:.75rem">';
+  h += '<button type="button" class="bigbtn display" onclick="startGame()">🔁 Otra ruta igual</button>';
+  h += '<button type="button" class="ghost" style="width:100%;padding:.8rem;font-size:1.1rem" onclick="backSetup()">Cambiar jugadores o paradas</button>';
+  h += '<button type="button" class="ghost" style="width:100%;padding:.8rem;font-size:1.1rem" onclick="downloadCopy()">⬇️ Descargar el juego en un HTML</button>';
+  h += '</div></main>';
+  return h;
+}
+
+function downloadCopy(){
+  var snapshot = JSON.parse(JSON.stringify(S));
+  if(snapshot.timerEndsAt != null){ snapshot.timerRemainingMs = Math.max(0, snapshot.timerEndsAt - Date.now()); snapshot.timerEndsAt = null; }
+  var seed = JSON.stringify(snapshot).replace(/</g, "\\u003c");
+  var html = "<!doctype html>\n" + document.documentElement.outerHTML;
+  var a = html.indexOf("/*SEED_START*/"), b = html.indexOf("/*SEED_END*/");
+  if(a >= 0 && b > a) html = html.slice(0, a + 14) + seed + html.slice(b);
+  var blob = new Blob([html], { type: "text/html;charset=utf-8" });
+  var url = URL.createObjectURL(blob);
+  var link = document.createElement("a");
+  link.href = url; link.download = "cande-d-golf.html";
+  document.body.appendChild(link); link.click(); link.remove();
+  setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
+}
+
+function beep(){
+  if(navigator.vibrate) navigator.vibrate([400,200,400,200,800]);
+  if(!audioCtx) return;
+  audioCtx.resume();
+  for(var i = 0; i < 6; i++){
+    var osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+    osc.type = "square"; osc.frequency.value = i % 2 === 0 ? 880 : 660; gain.gain.value = 0.25;
+    osc.connect(gain); gain.connect(audioCtx.destination);
+    var start = audioCtx.currentTime + i * 0.45;
+    osc.start(start); osc.stop(start + 0.38);
+  }
+}
+setInterval(function(){
+  if(S.phase !== "playing" || S.timerEndsAt == null) return;
+  var rem = remainingMs();
+  var el = document.getElementById("timerEl");
+  if(el){ el.textContent = fmt(rem); el.className = "timer" + (rem <= 60000 ? " low" : ""); }
+  if(rem <= 0 && alarmedFor !== S.timerEndsAt){
+    alarmedFor = S.timerEndsAt;
+    alarm = true;
+    beep();
+    render();
+  }
+}, 200);
+
+render();
+</script>
+</body>
+</html>
